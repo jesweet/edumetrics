@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMetrics | Teacher Dashboard</title>
+    <link rel="stylesheet" href="teacherdb.css">
+</head>
+<body>
+    
+    <header>
+        <div class="container">
+            <h1>EduMetrics</h1>
+            <p>AI-Driven Student Competency Evaluation</p>
+        </div>
+    </header>
+
+    <main class="dashboard-page">
+        <div class="dashboard-container">
+            
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <h2>Teacher Dashboard</h2>
+                <p>Monitor student performance and AI-generated insights</p>
+            </div>
+
+            <!-- Section Filter -->
+            <div class="section-filter-card">
+                <h3>Filter by Section</h3>
+                <div class="section-buttons">
+                    <button class="section-btn active" onclick="filterBySection('All')">All Sections</button>
+                    <button class="section-btn" onclick="filterBySection('A')">Section A</button>
+                    <button class="section-btn" onclick="filterBySection('B')">Section B</button>
+                    <button class="section-btn" onclick="filterBySection('C')">Section C</button>
+                    <button class="section-btn" onclick="filterBySection('D')">Section D</button>
+                    <button class="section-btn" onclick="filterBySection('E')">Section E</button>
+                    <button class="section-btn" onclick="filterBySection('Rizal')">Rizal</button>
+                    <button class="section-btn" onclick="filterBySection('Bonifacio')">Bonifacio</button>
+                </div>
+                <p class="filter-info">Showing: <strong id="currentFilter">All Sections</strong></p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">3</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgScore">67%</div>
+                    <div class="stat-label">Average Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="readyStudents">2</div>
+                    <div class="stat-label">Ready Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="needImprovement">1</div>
+                    <div class="stat-label">Need Improvement</div>
+                </div>
+            </div>
+
+            <!-- Students Performance Overview -->
+            <div class="section-card">
+                <h3>Students Performance Overview</h3>
+                
+                <div class="table-container">
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Section</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <tr data-section="A">
+                                <td>Marie Santos</td>
+                                <td>Section A</td>
+                                <td>45/100</td>
+                                <td><span class="status-badge need-improvement">Need Improvement</span></td>
+                                <td><button class="btn-view-details" onclick="openModal('Marie Santos', 'Section A', '45/100', 'Need Improvement', 'Student struggled with grammar questions. Needs more practice with verb tenses and sentence structure.')">👁️ View Details</button></td>
+                            </tr>
+                            <tr data-section="A">
+                                <td>Juan Dela Cruz</td>
+                                <td>Section A</td>
+                                <td>78/100</td>
+                                <td><span class="status-badge ready">Ready</span></td>
+                                <td><button class="btn-view-details" onclick="openModal('Juan Dela Cruz', 'Section A', '78/100', 'Ready', 'Strong comprehension skills. Excellent understanding of main ideas and supporting details.')">👁️ View Details</button></td>
+                            </tr>
+                            <tr data-section="Rizal">
+                                <td>Anna Reyes</td>
+                                <td>Rizal</td>
+                                <td>82/100</td>
+                                <td><span class="status-badge ready">Ready</span></td>
+                                <td><button class="btn-view-details" onclick="openModal('Anna Reyes', 'Rizal', '82/100', 'Ready', 'Excellent performance in both reading comprehension and grammar sections.')">👁️ View Details</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Student Details Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            
+            <h2 id="modalStudentName">Student Details</h2>
+            
+            <div class="modal-section">
+                <h4>👤 Student Information</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Name:</span>
+                        <span class="info-value" id="modalName">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Section:</span>
+                        <span class="info-value" id="modalSection">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Score:</span>
+                        <span class="info-value" id="modalScore">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Status:</span>
+                        <span class="status-badge" id="modalStatus">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-section">
+                <h4>🤖 AI-Generated Feedback</h4>
+                <div class="ai-feedback-box">
+                    <p id="modalFeedback">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data - In production, this would come from your backend
+        let allStudents = [];
+
+        // Initialize students data
+        function initializeStudents() {
+            const rows = document.querySelectorAll('#studentsTableBody tr');
+            allStudents = Array.from(rows).map(row => ({
+                name: row.cells[0].textContent,
+                section: row.getAttribute('data-section'),
+                score: row.cells[2].textContent,
+                status: row.cells[3].textContent.trim(),
+                element: row
+            }));
+        }
+
+        // Filter students by section
+        function filterBySection(section) {
+            initializeStudents();
+            
+            // Update active button
+            document.querySelectorAll('.section-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update filter info
+            document.getElementById('currentFilter').textContent = section === 'All' ? 'All Sections' : section;
+            
+            // Filter table rows
+            let visibleCount = 0;
+            let totalScore = 0;
+            let readyCount = 0;
+            let needImprovementCount = 0;
+            
+            allStudents.forEach(student => {
+                if (section === 'All' || student.section === section) {
+                    student.element.style.display = '';
+                    visibleCount++;
+                    
+                    // Calculate stats
+                    const score = parseInt(student.score.split('/')[0]);
+                    totalScore += score;
+                    
+                    if (student.status.includes('Ready')) {
+                        readyCount++;
+                    } else {
+                        needImprovementCount++;
+                    }
+                } else {
+                    student.element.style.display = 'none';
+                }
+            });
+            
+            // Update statistics
+            document.getElementById('totalStudents').textContent = visibleCount;
+            document.getElementById('avgScore').textContent = visibleCount > 0 ? Math.round(totalScore / visibleCount) + '%' : '0%';
+            document.getElementById('readyStudents').textContent = readyCount;
+            document.getElementById('needImprovement').textContent = needImprovementCount;
+        }
+
+        // Modal functionality
+        function openModal(name, section, score, status, feedback) {
+            const modal = document.getElementById('studentModal');
+            document.getElementById('modalStudentName').textContent = name;
+            document.getElementById('modalName').textContent = name;
+            document.getElementById('modalSection').textContent = section;
+            document.getElementById('modalScore').textContent = score;
+            document.getElementById('modalFeedback').textContent = feedback;
+            
+            const statusBadge = document.getElementById('modalStatus');
+            statusBadge.textContent = status;
+            statusBadge.className = 'status-badge ' + (status === 'Need Improvement' ? 'need-improvement' : 'ready');
+            
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('studentModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('studentModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeStudents();
+        };
+    </script>
+
+</body>
+</html>
